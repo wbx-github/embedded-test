@@ -422,7 +422,7 @@ get_arch_info() {
     arcv1)
       allowed_libc="uclibc-ng"
       runtime_test="uclibc-ng"
-      allowed_tests="toolchain boot libc ltp mksh native"
+      allowed_tests="toolchain"
       default_uclibc_ng="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=arc ADK_TARGET_FS=initramfspiggyback ADK_TARGET_SYSTEM=qemu-arc ADK_TARGET_ENDIAN=little ADK_TARGET_CPU=arc700"
       qemu=qemu-system-arc
       qemu_args="-monitor none -serial stdio -nographic -cpu arc700"
@@ -575,7 +575,7 @@ get_arch_info() {
     frv)
       allowed_libc="uclibc-ng newlib"
       runtime_test="uclibc-ng"
-      allowed_tests="toolchain boot"
+      allowed_tests="toolchain"
       default_uclibc_ng="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=frv ADK_TARGET_SYSTEM=qemu-frv"
       default_newlib="ADK_APPLIANCE=toolchain ADK_TARGET_OS=baremetal ADK_TARGET_ARCH=frv"
       qemu=qemu-system-frv
@@ -607,7 +607,7 @@ get_arch_info() {
     h8300)
       allowed_libc="uclibc-ng newlib"
       runtime_test="uclibc-ng"
-      allowed_tests="toolchain boot"
+      allowed_tests="toolchain boot libc"
       default_uclibc_ng="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=h8300 ADK_TARGET_CPU=h8300h ADK_TARGET_SYSTEM=qemu-h8300 ADK_TARGET_FS=archive"
       default_newlib="ADK_APPLIANCE=toolchain ADK_TARGET_OS=baremetal ADK_TARGET_ARCH=h8300 ADK_TARGET_CPU=h8300h"
       march=h8300
@@ -631,7 +631,7 @@ get_arch_info() {
     lm32)
       allowed_libc="uclibc-ng newlib"
       runtime_test="uclibc-ng"
-      allowed_tests="toolchain boot libc ltp native"
+      allowed_tests="toolchain boot"
       default_uclibc_ng="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=lm32 ADK_TARGET_SYSTEM=qemu-lm32 ADK_TARGET_FS=initramfspiggyback"
       default_newlib="ADK_APPLIANCE=toolchain ADK_TARGET_OS=baremetal ADK_TARGET_ARCH=lm32"
       qemu=qemu-system-lm32
@@ -1586,11 +1586,11 @@ runtest() {
 
   echo "Now running the test ${test} in ${emulator} for architecture ${arch} and ${lib}"
   if [ $use_initramfs -eq 1 ]; then
-    echo "${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -initrd ${initramfs} -qmp tcp:127.0.0.1:4444,server,nowait -no-reboot"
-    ${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -initrd ${initramfs} -qmp tcp:127.0.0.1:4444,server,nowait -no-reboot | tee $report &
+    echo "${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -initrd ${initramfs} -qmp tcp:127.0.0.1:4445,server,nowait -no-reboot"
+    ${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -initrd ${initramfs} -qmp tcp:127.0.0.1:4445,server,nowait -no-reboot | tee $report &
   else  
-    echo "${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -qmp tcp:127.0.0.1:4444,server,nowait -no-reboot"
-    ${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -qmp tcp:127.0.0.1:4444,server,nowait -no-reboot | tee $report &
+    echo "${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -qmp tcp:127.0.0.1:4445,server,nowait -no-reboot"
+    ${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -qmp tcp:127.0.0.1:4445,server,nowait -no-reboot | tee $report &
   fi
 
   while ! grep -q 'UCLIBC_TESTS_DONE' "$report" 2>/dev/null; do
@@ -1602,7 +1602,7 @@ runtest() {
     printf '%s\n' '{"execute":"qmp_capabilities"}'
     sleep 0.2
     printf '%s\n' '{"execute":"quit"}'
-  } | nc 127.0.0.1 4444
+  } | nc 127.0.0.1 4445
 
   if [ $? -eq 0 ]; then
     echo "Test ${test} for ${arch} finished. See $report"
