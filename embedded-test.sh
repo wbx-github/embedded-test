@@ -1504,12 +1504,12 @@ EOF
 cat >> $file << EOF
 cd /usr/lib/uclibc-ng-test/test
 ./uclibcng-testrunner $tee
-echo "UCLIBC_TESTS_DONE"
+echo "tests_end"
 /bin/sleep 3
 EOF
   fi
 cat >> $file << EOF
-echo "UCLIBC_TESTS_DONE"
+echo "tests_end"
 /bin/sleep 3
 EOF
   chmod u+x $file
@@ -1593,7 +1593,7 @@ runtest() {
     ${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -qmp tcp:127.0.0.1:4445,server,nowait -no-reboot | tee $report &
   fi
 
-  while ! grep -q 'UCLIBC_TESTS_DONE' "$report" 2>/dev/null; do
+  while ! grep -q 'tests_end' "$report" 2>/dev/null; do
     sleep 1
   done
 
