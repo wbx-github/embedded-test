@@ -36,7 +36,7 @@ arch_list_uclibcng="aarch64 aarch64be alpha arcv1 arcv2 arc32 \
   nios2 or1k ppc ppcsf ppcspe riscv32 riscv32-nommu-flat riscv32-nommu-elf \
   riscv64 riscv64-nommu-flat riscv64-nommu-elf \
   j2-flat j2-fdpic sh2 sh2eb sh3 sh3eb sh4 sh4eb sparc sparc-leon3 sparc64 \
-  tilegx x86 x86_64 \
+  tilegx v850 x86 x86_64 \
   xtensa xtensabe xtensa-nommu xtensa-nommu-fdpic"
 
 # musl
@@ -1318,10 +1318,15 @@ get_arch_info() {
       qemu_args="${qemu_args} -m 256"
       ;;
     v850)
-      allowed_libc="newlib"
-      runtime_test=""
-      allowed_tests="toolchain"
+      allowed_libc="uclibc-ng newlib"
+      runtime_test="uclibc-ng"
+      allowed_tests="toolchain boot libc"
       default_newlib="ADK_APPLIANCE=toolchain ADK_TARGET_OS=baremetal ADK_TARGET_ARCH=v850"
+      default_uclibc_ng="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=v850 ADK_TARGET_SYSTEM=qemu-v850"
+      qemu=qemu-system-v850
+      qemu_machine=v850-sim
+      suffix=flat_nommu
+      noinit=1
       ;;
     x86)
       allowed_libc="uclibc-ng musl glibc newlib"
