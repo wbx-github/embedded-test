@@ -505,9 +505,13 @@ get_arch_info() {
       ;;
     c6x)
       allowed_libc="uclibc-ng"
-      runtime_test=""
-      allowed_tests="toolchain"
-      default_uclibc_ng="ADK_APPLIANCE=toolchain ADK_TARGET_OS=$os ADK_TARGET_ARCH=c6x ADK_TARGET_SYSTEM=generic-c6x ADK_TARGET_ENDIAN=little"
+      runtime_test="uclibc-ng"
+      allowed_tests="toolchain boot libc"
+      default_uclibc_ng="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=c6x ADK_TARGET_SYSTEM=qemu-c6x ADK_TARGET_ENDIAN=little"
+      qemu=qemu-system-c6x
+      qemu_machine=dsk6455
+      qemu_args="-nographic -m 256 -append lpj=500000"
+      suffix=nommu
       ;;
     crisv10)
       allowed_libc="uclibc-ng newlib"
