@@ -17,10 +17,10 @@ runtime tests and toolchains for compiling.
 
 The third incarnation now uses OpenADK to build a toolchain, 
 the base system and the C library.  Then it runs either a 
-libc test suite, the ltp project or a native compile of a toolchain. 
+libc test suite, mksh test suite or a native compile of a toolchain.
 More tests can be implemented later.
 
-A full build without any options needs 320 GB of disk space.
+A full build without any options needs a lot of disk space.
 All combinations of C library and architectures are built.
 
 Have fun
