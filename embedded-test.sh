@@ -1428,6 +1428,7 @@ cat > $file << EOF
 #!/bin/sh
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin
 /bin/uname -a
+[ -d /proc/self ] || /bin/mount -t proc proc /proc 2>/dev/null
 /bin/mount -o remount,rw / 2>/dev/null
 if [ -x /usr/sbin/rdate ]; then
   if [ \$ntpserver ]; then
@@ -1563,10 +1564,15 @@ runtest() {
   fi
   fi
 
-  if [ $noinit -eq 1 ]; then
+  if [ $noinit -eq 1 ] && [ $shell -eq 1 ]; then
+    (cd openadk/extra/sbin && ln -sf ../bin/sh init)
+  elif [ $noinit -eq 1 ] && [ $test = "libc" ]; then
     (cd openadk/extra/sbin && ln -sf ../usr/lib/uclibc-ng-test/test/uclibcng-testrunner init)
   else
     create_run_sh $test ${root}/run.sh quit
+    if [ $noinit -eq 1 ]; then
+      (cd openadk/extra/sbin && ln -sf ../run.sh init)
+    fi
   fi
 
   (cd openadk && make)
@@ -1585,6 +1591,15 @@ runtest() {
   fi
 
   report=REPORT.${arch}.${test}.${libver}${rsuffix}
+
+  if [ $shell -eq 1 ]; then
+    if [ $use_initramfs -eq 1 ]; then
+      qemu_args="${qemu_args} -initrd ${initramfs}"
+    fi
+    # foreground, so that the guest console gets our stdin
+    ${qemu} -M ${qemu_machine} ${qemu_args} -kernel ${kernel} -no-reboot
+    return
+  fi
 
   echo "Now running the test ${test} in ${emulator} for architecture ${arch} and ${lib}"
   if [ $use_initramfs -eq 1 ]; then
