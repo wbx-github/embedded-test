@@ -33,7 +33,7 @@ arch_list_uclibcng="aarch64 aarch64be alpha arcv1 arcv2 arc32 \
   mips32 mips32r6 mips32sf mips32el mips32r6el mips32elsf \
   mips64 mips64n32 mips64n64 mips64el mips64eln32 mips64eln64 \
   mips64r6n32 mips64r6n64 mips64r6eln32 mips64r6eln64 nds32le \
-  nios2 or1k ppc ppcsf ppcspe riscv32 riscv32-nommu-flat riscv32-nommu-elf \
+  nios2 or1k ppc ppcsf ppcspe ppc64le riscv32 riscv32-nommu-flat riscv32-nommu-elf \
   riscv64 riscv64-nommu-flat riscv64-nommu-elf \
   j2-flat j2-fdpic sh2 sh2eb sh3 sh3eb sh4 sh4eb sparc sparc-leon3 sparc64 \
   tilegx v850 x86 x86_64 \
@@ -1077,9 +1077,10 @@ get_arch_info() {
       suffix=${cpu_arch}
       ;;
     ppc64le)
-      allowed_libc="musl glibc"
-      runtime_test="musl glibc"
+      allowed_libc="uclibc-ng musl glibc"
+      runtime_test="uclibc-ng musl glibc"
       allowed_tests="toolchain boot libc mksh native"
+      default_uclibc_ng="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=ppc64 ADK_TARGET_FS=initramfspiggyback ADK_TARGET_SYSTEM=qemu-ppc64 ADK_TARGET_ENDIAN=little"
       default_musl="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=ppc64 ADK_TARGET_FS=initramfspiggyback ADK_TARGET_SYSTEM=qemu-ppc64 ADK_TARGET_ENDIAN=little"
       default_glibc="ADK_APPLIANCE=test ADK_TARGET_OS=$os ADK_TARGET_ARCH=ppc64 ADK_TARGET_FS=initramfspiggyback ADK_TARGET_SYSTEM=qemu-ppc64 ADK_TARGET_ENDIAN=little"
       cpu_arch=ppc64
@@ -1087,7 +1088,7 @@ get_arch_info() {
       march=ppc64
       qemu=qemu-system-ppc64
       qemu_machine=pseries
-      suffix=${cpu_arch}
+      suffix=${cpu_arch}${endian}
       ;;
     riscv32)
       allowed_libc="uclibc-ng musl glibc"
